@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Owner Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        function toggleModal() {
+            const modal = document.getElementById('addListingModal');
+            modal.classList.toggle('hidden');
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50">
+
+    <div th:replace="~{layout :: navbar(${user})}"></div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Your Properties</h1>
+                <p class="text-gray-500">Manage your hostel listings</p>
+            </div>
+            <button onclick="toggleModal()"
+                class="bg-[#f97316] hover:bg-[#ea580c] text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors font-medium shadow-sm shadow-orange-200/50">
+                <i data-lucide="plus" class="h-5 w-5"></i>
+                <span>Add Property</span>
+            </button>
+        </div>
+
+        <!-- Listings Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div th:each="listing : ${listings}"
+                class="bg-[#f1f5f9] rounded-xl overflow-hidden group border border-transparent hover:border-gray-200 transition-all">
+
+                <!-- House Icon Placeholder -->
+                <div
+                    class="h-48 bg-gray-200/50 flex items-center justify-center relative group-hover:bg-white/50 transition-colors">
+                    <i data-lucide="home"
+                        class="h-16 w-16 text-gray-400 group-hover:text-amber-500 transition-colors stroke-[1.5]"></i>
+                    <div
+                        class="absolute top-4 right-4 bg-orange-400 px-3 py-1 rounded text-xs font-bold text-white shadow-sm">
+                        <span th:text="${listing.distance}">0</span> km from College
+                    </div>
+                </div>
+
+                <div class="p-5">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-lg font-bold text-slate-800 leading-tight" th:text="${listing.title}">Title</h3>
+                        <span class="text-[#2dd4bf] text-lg font-bold">
+                            ₹<span th:text="${listing.rent}">0</span><span
+                                class="text-xs text-gray-500 font-normal">/mo</span>
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-slate-500 font-medium mb-3">Rajarambapu Institute of Technology (RIT)</p>
+
+                    <div class="flex items-center gap-2 text-gray-600 text-sm mb-4">
+                        <i data-lucide="map-pin" class="h-4 w-4 text-slate-400"></i>
+                        <span class="truncate" th:text="${listing.address}">Address</span>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span th:each="facility, iterStat : ${listing.facilities}" th:if="${iterStat.count <= 3}"
+                            class="px-2 py-1 bg-white border border-gray-100 text-gray-600 text-xs rounded-md flex items-center gap-1">
+                            <i data-lucide="check" class="h-3 w-3"></i>
+                            <span th:text="${facility}">Facility</span>
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-200/50">
+                        <div class="flex items-center gap-2">
+                            <div
+                                class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-slate-600 border border-gray-100">
+                                <i data-lucide="user" class="h-4 w-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-400">Owner</p>
+                                <p class="text-sm font-medium text-slate-700 truncate w-24"
+                                    th:text="${listing.ownerName}">Name</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button
+                                class="px-3 py-1.5 bg-white border border-gray-200 text-gray-600 text-xs font-medium rounded hover:bg-gray-50 flex items-center gap-1">
+                                <i data-lucide="pencil" class="h-3 w-3"></i> Edit
+                            </button>
+                            <!-- Delete Form -->
+                            <form th:action="@{/listings/delete/{id}(id=${listing.id})}" method="post">
+                                <button type="submit"
+                                    class="px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded hover:bg-red-700 flex items-center gap-1">
+                                    <i data-lucide="trash-2" class="h-3 w-3"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${listings.empty}" class="text-center py-12">
+            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="home" class="h-8 w-8 text-gray-400"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900">No properties listed</h3>
+            <p class="text-gray-500 mt-1">Start by adding your first property listing</p>
+        </div>
+    </main>
+
+    <!-- Add Listing Modal -->
+    <div id="addListingModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-gray-900">Add New Property</h2>
+                <button onclick="toggleModal()" class="text-gray-500 hover:text-gray-700">
+                    <i data-lucide="x" class="h-6 w-6"></i>
+                </button>
+            </div>
+
+            <form action="/listings/add" method="post" class="p-6 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium text-gray-700">Property Title</label>
+                        <input type="text" name="title" required
+                            class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium text-gray-700">Monthly Rent (₹)</label>
+                        <input type="number" name="rent" required
+                            class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium text-gray-700">Distance (km)</label>
+                        <input type="number" step="0.1" name="distance" required
+                            class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium text-gray-700">Contact Number</label>
+                        <input type="text" name="contact" required
+                            class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="space-y-2 md:col-span-2">
+                        <label class="text-sm font-medium text-gray-700">Address</label>
+                        <textarea name="address" required rows="3"
+                            class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                    </div>
+                    <div class="space-y-2 md:col-span-2">
+                        <label class="text-sm font-medium text-gray-700">College</label>
+                        <select name="collegeId"
+                            class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                            <!-- Hardcoded options from mock data to match -->
+                            <option value="c1">Rajarambapu Institute of Technology (RIT)</option>
+                            <option value="c2">Karmveer Bhaurao Patil College</option>
+                            <option value="c3">Kusumtai Rajarambapu Patil College</option>
+                            <option value="c4">Yashwantrao Chavan College</option>
+                            <option value="c5">Annasaheb Dange College</option>
+                            <option value="c6">Prakash Medical College</option>
+                            <option value="c7">Nanasaheb Mahdik College</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2 md:col-span-2">
+                        <label class="text-sm font-medium text-gray-700">Facilities (Check all that apply)</label>
+                        <!-- Using checkboxes, but we need to submit them as a list. Spring binds checkboxes to List if named same. 
+                             Wait, my controller expects 'facilitiesList' as a comma string or I can use List<String>. 
+                             Let's simple use comma separated hidden input or just name="facilitiesList" and rely on comma joining by browser? 
+                             Actually, multiple inputs with same name -> comma separated in Spring if binding to String, or List if binding to List.
+                             My Controller expects 'facilitiesList' string and does split.
+                             Let's just use name="facilitiesList" for all checkboxes. -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="facilitiesList" value="WiFi"
+                                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-gray-600">WiFi</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="facilitiesList" value="Mess"
+                                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-gray-600">Mess</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="facilitiesList" value="Laundry"
+                                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-gray-600">Laundry</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="facilitiesList" value="AC"
+                                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-gray-600">AC</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="facilitiesList" value="Parking"
+                                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-gray-600">Parking</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="facilitiesList" value="Power Backup"
+                                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-gray-600">Power Backup</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="facilitiesList" value="Hot Water"
+                                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-gray-600">Hot Water</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="facilitiesList" value="CCTV"
+                                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-gray-600">CCTV</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 pt-4">
+                    <button type="button" onclick="toggleModal()"
+                        class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors">Post
+                        Property</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Prevent modal closing on content click
+        document.querySelector('#addListingModal > div').addEventListener('click', function (e) {
+            e.stopPropagation();
+        });
+    </script>
+</body>
+
+</html>

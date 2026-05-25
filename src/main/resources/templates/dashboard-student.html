@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Student Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-gray-50">
+
+    <div th:replace="~{layout :: navbar(${user})}"></div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8">
+            <h1 class="text-2xl font-bold text-gray-900">Find Your Perfect Stay</h1>
+            <p class="text-gray-500">Browse hostels and PGs near your college</p>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="p-2 bg-orange-100 rounded-lg">
+                    <i data-lucide="search" class="h-6 w-6 text-orange-600"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-800">Find Accommodation</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-end">
+                <!-- College Select -->
+                <div class="space-y-3">
+                    <label class="text-sm font-semibold text-gray-700">Select College</label>
+                    <div class="relative">
+                        <select id="collegeSelect" onchange="filterListings()"
+                            class="w-full appearance-none pl-4 pr-10 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none bg-white text-gray-700 font-medium cursor-pointer">
+                            <option value="all">All Colleges</option>
+                            <option value="c1">Rajarambapu Institute of Technology (RIT) - Islampur</option>
+                            <option value="c2">Karmveer Bhaurao Patil College - Islampur</option>
+                            <option value="c3">Kusumtai Rajarambapu Patil College - Islampur</option>
+                            <option value="c4">Yashwantrao Chavan College - Islampur</option>
+                            <option value="c5">Annasaheb Dange College - Islampur</option>
+                            <option value="c6">Prakash Medical College - Islampur</option>
+                            <option value="c7">Nanasaheb Mahdik College - Islampur</option>
+                        </select>
+                        <i data-lucide="chevron-down"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <!-- Distance Slider -->
+                <div class="space-y-3">
+                    <div class="flex justify-between text-sm">
+                        <span class="font-semibold text-gray-700">Distance</span>
+                        <span class="font-bold text-orange-600">&lt; <span id="distanceValue">5</span> km</span>
+                    </div>
+                    <input type="range" id="distanceRange" min="0.5" max="10" step="0.5" value="5"
+                        oninput="updateDistance(this.value); filterListings()"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-orange-500">
+                    <div class="flex justify-between text-xs text-gray-400 font-medium">
+                        <span>0.5km</span>
+                        <span>10km</span>
+                    </div>
+                </div>
+
+                <!-- Rent Slider -->
+                <div class="space-y-3">
+                    <div class="flex justify-between text-sm">
+                        <span class="font-semibold text-gray-700">Max Rent</span>
+                        <span class="font-bold text-orange-600">₹<span id="rentValue">10000</span></span>
+                    </div>
+                    <input type="range" id="rentRange" min="1000" max="20000" step="500" value="10000"
+                        oninput="updateRent(this.value); filterListings()"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-orange-500">
+                    <div class="flex justify-between text-xs text-gray-400 font-medium">
+                        <span>₹1k</span>
+                        <span>₹20k</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+                <div class="flex items-center gap-2 text-sm text-gray-500">
+                    <i data-lucide="filter" class="h-4 w-4"></i>
+                    <span>Sorted by relevance</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Listings Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div th:each="listing : ${listings}" th:data-rent="${listing.rent}" th:data-distance="${listing.distance}"
+                th:data-college="${listing.collegeId}"
+                class="listing-card bg-[#f1f5f9] rounded-xl overflow-hidden group border border-transparent hover:border-gray-200 transition-all">
+                <!-- House Icon Placeholder instead of Image -->
+                <div
+                    class="h-48 bg-gray-200/50 flex items-center justify-center relative group-hover:bg-white/50 transition-colors">
+                    <i data-lucide="home"
+                        class="h-16 w-16 text-gray-400 group-hover:text-orange-400 transition-colors stroke-[1.5]"></i>
+                    <div
+                        class="absolute top-4 right-4 bg-orange-400 px-3 py-1 rounded text-xs font-bold text-white shadow-sm">
+                        <span th:text="${listing.distance}">0</span> km from College
+                    </div>
+                </div>
+
+                <div class="p-5">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-lg font-bold text-slate-900 leading-tight line-clamp-1"
+                            th:text="${listing.title}">Title</h3>
+                        <span class="text-[#2dd4bf] font-bold text-lg">
+                            ₹<span th:text="${listing.rent}">0</span><span
+                                class="text-xs text-gray-500 font-normal">/mo</span>
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-slate-500 font-medium mb-3">Rajarambapu Institute of Technology (RIT)</p>
+
+                    <div class="flex items-center gap-2 text-gray-600 text-sm mb-4">
+                        <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-slate-400"></i>
+                        <span class="truncate" th:text="${listing.address}">Address</span>
+                    </div>
+
+                    <!-- Facilities Tags -->
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <span th:each="facility, iterStat : ${listing.facilities}" th:if="${iterStat.count <= 3}"
+                            class="px-2 py-1 bg-white text-gray-600 border border-gray-100 text-xs rounded-md flex items-center gap-1">
+                            <i data-lucide="check" class="h-3 w-3 border-gray-200"></i>
+                            <span th:text="${facility}">Facility</span>
+                        </span>
+                        <span th:if="${listing.facilities.size() > 3}"
+                            class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md">+<span
+                                th:text="${listing.facilities.size() - 3}"></span></span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <a th:href="'tel:' + ${listing.contact}"
+                            class="bg-[#f97316] hover:bg-[#ea580c] text-white py-2 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium shadow-sm shadow-orange-200">
+                            <i data-lucide="phone" class="h-4 w-4"></i>
+                            Call
+                        </a>
+                        <button
+                            class="border border-gray-200 hover:bg-gray-50 text-gray-700 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium">
+                            Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        function updateDistance(val) {
+            document.getElementById('distanceValue').innerText = val;
+        }
+
+        function updateRent(val) {
+            document.getElementById('rentValue').innerText = val;
+        }
+
+        function filterListings() {
+            const selectedCollege = document.getElementById('collegeSelect').value;
+            const maxDistance = parseFloat(document.getElementById('distanceRange').value);
+            const maxRent = parseInt(document.getElementById('rentRange').value);
+
+            const listings = document.querySelectorAll('.listing-card');
+
+            listings.forEach(card => {
+                const distance = parseFloat(card.dataset.distance);
+                const rent = parseInt(card.dataset.rent);
+                const college = card.dataset.college;
+
+                let isVisible = true;
+                if (distance > maxDistance) isVisible = false;
+                if (rent > maxRent) isVisible = false;
+                if (selectedCollege !== 'all' && college !== selectedCollege) isVisible = false;
+
+                card.style.display = isVisible ? 'block' : 'none';
+            });
+        }
+    </script>
+</body>
+
+</html>
